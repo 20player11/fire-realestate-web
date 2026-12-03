@@ -90,10 +90,12 @@ const PROPERTIES = [
   }
 ];
 
+type View = 'home' | 'portfolio' | 'about' | 'contact';
+const CONTACT_EMAIL = 'fiktivnifirma@gcbrod.cz';
+
 export default function FireRealEstatePremium() {
-  const [activeView, setActiveView] = useState<'home' | 'portfolio' | 'about' | 'contact'>('home');
-  const [contactStep, setContactStep] = useState(1);
-  const [contactData, setContactData] = useState({ intent: '' });
+  const [activeView, setActiveView] = useState<View>('home');
+  const [contactIntent, setContactIntent] = useState<string | null>(null);
   const [darkMode, setDarkMode] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -115,13 +117,13 @@ export default function FireRealEstatePremium() {
     mobileMenuBg: darkMode ? 'bg-zinc-950/95 border-white/10' : 'bg-white/95 border-zinc-200',
   };
 
-  const navItems = [
+  const navItems: ReadonlyArray<{ id: View; label: string }> = [
     { id: 'home', label: 'Přehled' },
     { id: 'portfolio', label: 'Investiční nabídka' },
     { id: 'about', label: 'Metodika & O nás' }
   ];
 
-  const handleNavClick = (view: 'home' | 'portfolio' | 'about' | 'contact') => {
+  const handleNavClick = (view: View) => {
     setActiveView(view);
     setMobileMenuOpen(false);
   };
@@ -132,7 +134,7 @@ export default function FireRealEstatePremium() {
       {/* Navigace */}
       <header className={`fixed top-0 inset-x-0 z-50 backdrop-blur-xl border-b transition-colors duration-300 ${theme.header}`}>
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-          <button onClick={() => handleNavClick('home')} className="flex items-center text-left focus:outline-none">
+          <button onClick={() => handleNavClick('home')} className="flex items-center text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500">
             <Logo darkMode={darkMode} className="h-10 sm:h-11" />
           </button>
           
@@ -141,7 +143,7 @@ export default function FireRealEstatePremium() {
             {navItems.map(tab => (
               <button
                 key={tab.id}
-                onClick={() => handleNavClick(tab.id as any)}
+                onClick={() => handleNavClick(tab.id)}
                 className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${
                   activeView === tab.id ? theme.btnNavActive : theme.btnNavInactive
                 }`}
@@ -172,7 +174,9 @@ export default function FireRealEstatePremium() {
 
             {/* Mobile Menu Button */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              onClick={() => setMobileMenuOpen(open => !open)}
+              aria-label={mobileMenuOpen ? 'Zavřít navigaci' : 'Otevřít navigaci'}
+              aria-expanded={mobileMenuOpen}
               className={`md:hidden p-2.5 rounded-full border transition-colors ${
                 darkMode ? 'bg-zinc-900 border-white/10 text-white' : 'bg-zinc-100 border-zinc-300 text-zinc-900'
               }`}
@@ -195,7 +199,7 @@ export default function FireRealEstatePremium() {
                 {navItems.map(tab => (
                   <button
                     key={tab.id}
-                    onClick={() => handleNavClick(tab.id as any)}
+                    onClick={() => handleNavClick(tab.id)}
                     className={`py-3 px-4 rounded-xl text-left font-medium text-base transition-colors ${
                       activeView === tab.id ? theme.btnNavActive : theme.btnNavInactive
                     }`}
@@ -377,7 +381,7 @@ export default function FireRealEstatePremium() {
               className="max-w-2xl mx-auto"
             >
               <div className={`p-6 sm:p-10 md:p-12 rounded-[2rem] sm:rounded-[2.5rem] border ${theme.card}`}>
-                {contactStep === 1 ? (
+                {contactIntent === null ? (
                   <div className="space-y-6 sm:space-y-8">
                     <div>
                       <h3 className={`text-2xl sm:text-3xl font-medium tracking-tight ${theme.heading}`}>Jaký je váš cíl?</h3>
@@ -393,7 +397,7 @@ export default function FireRealEstatePremium() {
                       ].map(intent => (
                         <button
                           key={intent}
-                          onClick={() => { setContactData({ intent }); setContactStep(2); }}
+                          onClick={() => setContactIntent(intent)}
                           className={`p-4 sm:p-5 rounded-2xl border text-left transition-all flex justify-between items-center group ${theme.btnSecondary}`}
                         >
                           <span className="font-medium text-sm sm:text-base pr-2">{intent}</span>
@@ -410,16 +414,16 @@ export default function FireRealEstatePremium() {
                     <div>
                       <h3 className={`text-2xl font-medium ${theme.heading}`}>Rozumíme vašemu záměru</h3>
                       <p className={`mt-2 text-sm sm:text-base max-w-sm mx-auto ${theme.muted}`}>
-                        Přesměrujeme vás do rezervačního systému, kde si vyberete vyhovující termín online hovoru či osobní schůzky v Praze.
+                        Otevřete rozepsaný e-mail a domluvte si s námi termín schůzky.
                       </p>
                     </div>
-                    <button 
-                      onClick={() => alert('Otevírá se rezervační kalendář...')}
-                      className={`w-full py-4 rounded-2xl font-medium transition-colors mt-4 ${theme.btnPrimary}`}
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`FIRE: ${contactIntent}`)}`}
+                      className={`block w-full py-4 rounded-2xl font-medium transition-colors mt-4 ${theme.btnPrimary}`}
                     >
-                      Vybrat termín schůzky
-                    </button>
-                    <button onClick={() => setContactStep(1)} className={`text-sm ${theme.subtle} hover:underline block mx-auto`}>
+                      Napsat e-mail
+                    </a>
+                    <button onClick={() => setContactIntent(null)} className={`text-sm ${theme.subtle} hover:underline block mx-auto`}>
                       ← Zpět k výběru
                     </button>
                   </div>
@@ -443,7 +447,7 @@ export default function FireRealEstatePremium() {
           <div>
             <h4 className={`font-medium mb-4 ${theme.heading}`}>Kontakt</h4>
             <ul className={`space-y-3 text-sm ${theme.subtle}`}>
-              <li className="flex items-center gap-2"><Mail className="w-4 h-4 shrink-0" /> fiktivnifirma@gcbrod.cz</li>
+              <li className="flex items-center gap-2"><Mail className="w-4 h-4 shrink-0" /> <a className="hover:underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
               <li className="flex items-center gap-2"><Phone className="w-4 h-4 shrink-0" /> +420 000 000 000</li>
               <li className="flex items-center gap-2 mt-4 cursor-pointer hover:opacity-80"><InstagramIcon className="w-4 h-4 shrink-0" /> @fire.s.r.o</li>
             </ul>
