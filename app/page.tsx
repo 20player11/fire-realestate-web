@@ -3,9 +3,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  ArrowRight, MapPin, TrendingUp, Check, 
-  Building, ChevronRight, Calculator, Shield, 
-  Mail, Phone, Sun, Moon, Menu, X 
+  ArrowRight, Building, Check, ChevronRight, GraduationCap, House,
+  Mail, Sun, Moon, Menu, X
 } from 'lucide-react';
 
 // Zvětšená a přesně zarovnaná komponenta Logo
@@ -48,47 +47,20 @@ const InstagramIcon = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-const PROPERTIES = [
+const RENTAL_CATEGORIES = [
   {
-    id: 'p1',
-    title: 'Rezidence Letná',
-    location: 'Praha 7',
-    type: '2+kk',
-    area: '54 m²',
-    price: '8 450 000 Kč',
-    yield: '5.2 %',
-    roi: '14 let',
-    status: 'V prodeji',
-    image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
-    tags: ['Po rekonstrukci', 'Balkon', 'Sklep']
+    id: 'student-housing',
+    title: 'Byty pro studenty',
+    description: 'Bydlení k pronájmu pro studenty v rámci školního projektu.',
+    icon: House,
   },
   {
-    id: 'p2',
-    title: 'Apartmány Klínovec',
-    location: 'Krušné hory',
-    type: '1+kk',
-    area: '32 m²',
-    price: '3 900 000 Kč',
-    yield: '7.8 %',
-    roi: '9 let',
-    status: 'Rezervace',
-    image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
-    tags: ['Krátkodobý pronájem', 'Parkování', 'Wellness v budově']
+    id: 'workspaces',
+    title: 'Kanceláře a pracovní prostory',
+    description: 'Prostory k pronájmu pro práci v rámci školního projektu.',
+    icon: Building,
   },
-  {
-    id: 'p3',
-    title: 'Palác Trnitá',
-    location: 'Brno - střed',
-    type: '3+kk',
-    area: '82 m²',
-    price: '11 200 000 Kč',
-    yield: '4.9 %',
-    roi: '16 let',
-    status: 'Předprodej',
-    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
-    tags: ['Novostavba', 'Garáž', 'Energetická třída A']
-  }
-];
+] as const;
 
 type View = 'home' | 'portfolio' | 'about' | 'contact';
 const CONTACT_EMAIL = 'fiktivnifirma@gcbrod.cz';
@@ -119,8 +91,8 @@ export default function FireRealEstatePremium() {
 
   const navItems: ReadonlyArray<{ id: View; label: string }> = [
     { id: 'home', label: 'Přehled' },
-    { id: 'portfolio', label: 'Investiční nabídka' },
-    { id: 'about', label: 'Metodika & O nás' }
+    { id: 'portfolio', label: 'Pronájmy' },
+    { id: 'about', label: 'O nás' }
   ];
 
   const handleNavClick = (view: View) => {
@@ -130,14 +102,14 @@ export default function FireRealEstatePremium() {
 
   return (
     <div className={`min-h-screen font-sans selection:bg-amber-500 selection:text-white flex flex-col transition-colors duration-300 ${theme.bg}`}>
-      
+
       {/* Navigace */}
       <header className={`fixed top-0 inset-x-0 z-50 backdrop-blur-xl border-b transition-colors duration-300 ${theme.header}`}>
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
           <button onClick={() => handleNavClick('home')} className="flex items-center text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500">
             <Logo darkMode={darkMode} className="h-10 sm:h-11" />
           </button>
-          
+
           {/* Desktop Navigace */}
           <nav className={`hidden md:flex rounded-full border p-1 ${darkMode ? 'bg-zinc-900/50 border-white/5' : 'bg-zinc-200/50 border-zinc-300/50'}`}>
             {navItems.map(tab => (
@@ -169,7 +141,7 @@ export default function FireRealEstatePremium() {
               onClick={() => handleNavClick('contact')}
               className={`hidden sm:block text-sm font-medium px-5 py-2.5 rounded-full transition-colors ${theme.btnPrimary}`}
             >
-              Sjednat schůzku
+              Kontakt
             </button>
 
             {/* Mobile Menu Button */}
@@ -211,7 +183,7 @@ export default function FireRealEstatePremium() {
                   onClick={() => handleNavClick('contact')}
                   className={`mt-2 py-3 px-4 rounded-xl text-center font-medium text-base transition-colors ${theme.btnPrimary}`}
                 >
-                  Sjednat schůzku
+                  Kontakt
                 </button>
               </div>
             </motion.div>
@@ -222,7 +194,7 @@ export default function FireRealEstatePremium() {
       {/* Hlavní obsah */}
       <main className="flex-1 pt-28 sm:pt-36 pb-16 sm:pb-24 px-4 sm:px-6 max-w-[1400px] mx-auto w-full">
         <AnimatePresence mode="wait">
-          
+
           {/* VIEW: Přehled */}
           {activeView === 'home' && (
             <motion.div
@@ -234,24 +206,24 @@ export default function FireRealEstatePremium() {
             >
               <section className="max-w-4xl pt-4 sm:pt-8">
                 <h1 className={`text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tighter mb-6 sm:mb-8 leading-[1.1] ${theme.heading}`}>
-                  Architektura. Čísla. <br />
-                  <span className={darkMode ? 'text-zinc-600' : 'text-zinc-400'}>Prokazatelný výnos.</span>
+                  Bydlení pro studenty. <br />
+                  <span className={darkMode ? 'text-zinc-600' : 'text-zinc-400'}>Prostor pro práci.</span>
                 </h1>
                 <p className={`text-base sm:text-xl max-w-2xl font-light leading-relaxed ${theme.muted}`}>
-                  Zastřešujeme nákup, analýzu i správu investičních bytů a apartmánů po celé ČR. Eliminujeme emoce, rozhodujeme na základě tvrdých dat a analýzy lokalit.
+                  FIRE Real Estate je školní fiktivní firma. V našem projektu se věnujeme pronájmu bytů pro studenty, kanceláří a pracovních prostor.
                 </p>
                 <div className="mt-8 sm:mt-10 flex flex-wrap gap-4">
                   <button onClick={() => handleNavClick('portfolio')} className={`w-full sm:w-auto px-8 py-4 rounded-full font-medium transition-colors flex items-center justify-center gap-2 ${theme.btnPrimary}`}>
-                    Prohlédnout portfolio <ArrowRight className="w-4 h-4" />
+                    Prohlédnout pronájmy <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </section>
 
               <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                 {[
-                  { icon: Calculator, t: 'Datová analýza', d: 'Každou nemovitost hodnotíme metrikami hrubého výnosu, ROI a potenciálu růstu lokality.' },
-                  { icon: Building, t: 'Prémiové nemovitosti', d: 'Soustředíme se výhradně na byty a apartmány s čistou architekturou a nízkým CAPEX.' },
-                  { icon: Shield, t: 'Kompletní správa', d: 'Od právního auditu po obsazení nájemníkem. Pasivní investice v pravém slova smyslu.' }
+                  { icon: House, t: 'Byty pro studenty', d: 'Bydlení je v našem projektu určené výhradně studentům.' },
+                  { icon: Building, t: 'Pracovní prostory', d: 'Druhou část našeho projektu tvoří pronájem kanceláří a pracovních prostor.' },
+                  { icon: GraduationCap, t: 'Školní fiktivní firma', d: 'FIRE je projekt Gymnázia Český Brod. Nejde o skutečnou nabídku nemovitostí.' },
                 ].map((f, i) => (
                   <div key={i} className={`p-6 sm:p-8 rounded-[2rem] border transition-colors ${theme.cardAlt}`}>
                     <f.icon className={`w-6 h-6 mb-6 ${theme.heading}`} />
@@ -273,54 +245,21 @@ export default function FireRealEstatePremium() {
               className="space-y-8 sm:space-y-12"
             >
               <div>
-                <h2 className={`text-3xl sm:text-4xl font-medium tracking-tight mb-2 sm:mb-4 ${theme.heading}`}>Investiční příležitosti</h2>
-                <p className={theme.muted}>Aktuální nabídka prověřených nemovitostí.</p>
+                <h2 className={`text-3xl sm:text-4xl font-medium tracking-tight mb-2 sm:mb-4 ${theme.heading}`}>Pronájmy</h2>
+                <p className={theme.muted}>Dvě oblasti, kterým se věnujeme v našem školním projektu. Nejde o skutečné inzeráty.</p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {PROPERTIES.map(prop => (
-                  <div key={prop.id} className={`group rounded-[2rem] border overflow-hidden flex flex-col transition-all ${theme.card}`}>
-                    <div className="relative h-56 sm:h-64 overflow-hidden">
-                      <img src={prop.image} alt={prop.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-                      <div className="absolute top-4 left-4 bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-medium text-white">
-                        {prop.status}
-                      </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {RENTAL_CATEGORIES.map(category => (
+                  <article key={category.id} className={`group rounded-[2rem] border overflow-hidden flex flex-col transition-all ${theme.card}`}>
+                    <div className={`relative h-40 sm:h-48 flex items-center justify-center ${theme.innerCard}`}>
+                      <category.icon aria-hidden="true" className={`w-16 h-16 transition-transform group-hover:scale-105 ${theme.heading}`} />
                     </div>
-                    
-                    <div className="p-6 flex-1 flex flex-col">
-                      <div className="flex justify-between items-start mb-4 gap-2">
-                        <div>
-                          <h3 className={`text-xl sm:text-2xl font-medium ${theme.heading}`}>{prop.title}</h3>
-                          <div className={`flex items-center gap-1 text-sm mt-1 ${theme.subtle}`}>
-                            <MapPin className="w-3.5 h-3.5" /> {prop.location}
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className={`text-base sm:text-lg font-medium whitespace-nowrap ${theme.heading}`}>{prop.price}</div>
-                          <div className={`text-xs mt-1 ${theme.subtle}`}>{prop.type} • {prop.area}</div>
-                        </div>
-                      </div>
-
-                      <div className={`grid grid-cols-2 gap-4 py-4 border-y mb-4 rounded-xl px-4 mt-auto border-white/5 ${theme.innerCard}`}>
-                        <div>
-                          <div className={`text-[10px] uppercase tracking-wider mb-1 ${theme.subtle}`}>Oček. výnos</div>
-                          <div className={`text-base sm:text-lg font-medium flex items-center gap-2 ${theme.heading}`}>
-                            <TrendingUp className="w-4 h-4 text-emerald-500" /> {prop.yield}
-                          </div>
-                        </div>
-                        <div>
-                          <div className={`text-[10px] uppercase tracking-wider mb-1 ${theme.subtle}`}>Návratnost</div>
-                          <div className={`text-base sm:text-lg font-medium ${theme.heading}`}>{prop.roi}</div>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2">
-                        {prop.tags.map(tag => (
-                          <span key={tag} className={`px-2.5 py-1 rounded-md text-xs ${darkMode ? 'bg-white/5 text-zinc-400' : 'bg-zinc-100 text-zinc-600'}`}>{tag}</span>
-                        ))}
-                      </div>
+                    <div className="p-6 flex-1">
+                      <h3 className={`text-xl sm:text-2xl font-medium ${theme.heading}`}>{category.title}</h3>
+                      <p className={`mt-2 text-sm sm:text-base ${theme.muted}`}>{category.description}</p>
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             </motion.div>
@@ -336,36 +275,26 @@ export default function FireRealEstatePremium() {
               className="max-w-4xl space-y-12 sm:space-y-16"
             >
               <div>
-                <h2 className={`text-3xl sm:text-4xl font-medium tracking-tight mb-6 ${theme.heading}`}>Nejsme jen katalog.</h2>
+                <h2 className={`text-3xl sm:text-4xl font-medium tracking-tight mb-6 ${theme.heading}`}>O FIRE Real Estate</h2>
                 <div className={`space-y-6 text-base sm:text-lg font-light leading-relaxed ${theme.muted}`}>
                   <p>
-                    Název <strong className={theme.heading}>FIRE (Flats Investment Real Estate)</strong> nevznikl náhodou. Specializujeme se na úzký segment trhu – investiční byty a apartmány. Nevěnujeme se prodeji pozemků, komerčních hal ani rodinných domů. Děláme jednu věc, ale s maximální datovou oporou.
+                    <strong className={theme.heading}>FIRE Real Estate</strong> je školní fiktivní firma Gymnázia Český Brod.
                   </p>
                   <p>
-                    Společnost FIRE Reality s.r.o. byla založena s vizí přinést na český realitní trh analytický přístup. Každá nemovitost, kterou zařadíme do portfolia, prochází sítem výnosových ukazatelů. Pokud čísla nedávají smysl, nemovitost nenabízíme.
+                    Na projektu si zkoušíme, jak funguje fiktivní firma zaměřená na pronájem. Na tomto webu nepřijímáme rezervace ani neuzavíráme nájemní smlouvy.
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
                 <div className={`p-6 sm:p-8 rounded-[2rem] border transition-colors ${darkMode ? 'bg-white text-black border-transparent' : 'bg-zinc-900 text-white border-transparent'}`}>
-                  <h3 className="text-2xl font-medium tracking-tight mb-2">Pro investory</h3>
-                  <p className={`mb-6 text-sm ${darkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>Hledáte způsob, jak chránit kapitál před inflací a generovat pasivní příjem.</p>
-                  <ul className="space-y-3 font-medium text-sm">
-                    <li className="flex items-center gap-3"><Check className="w-4 h-4" /> Výpočet čistého cashflow</li>
-                    <li className="flex items-center gap-3"><Check className="w-4 h-4" /> Zajištění financování</li>
-                    <li className="flex items-center gap-3"><Check className="w-4 h-4" /> Následná správa pronájmu</li>
-                  </ul>
+                  <h3 className="text-2xl font-medium tracking-tight mb-2">Bydlení pro studenty</h3>
+                  <p className={`mb-6 text-sm ${darkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>V rámci projektu se věnujeme pronájmu bytů výhradně studentům.</p>
                 </div>
-                
+
                 <div className={`p-6 sm:p-8 rounded-[2rem] border ${theme.cardAlt}`}>
-                  <h3 className={`text-2xl font-medium tracking-tight mb-2 ${theme.heading}`}>Pro rezidenty</h3>
-                  <p className={`mb-6 text-sm ${theme.subtle}`}>Kupujete byt pro vlastní bydlení a požadujete vysoký standard a čistý design.</p>
-                  <ul className={`space-y-3 font-medium text-sm ${theme.muted}`}>
-                    <li className="flex items-center gap-3"><Check className={`w-4 h-4 ${theme.heading}`} /> Technická inspekce stavu</li>
-                    <li className="flex items-center gap-3"><Check className={`w-4 h-4 ${theme.heading}`} /> Právní servis v ceně</li>
-                    <li className="flex items-center gap-3"><Check className={`w-4 h-4 ${theme.heading}`} /> Úsporná energetická řešení</li>
-                  </ul>
+                  <h3 className={`text-2xl font-medium tracking-tight mb-2 ${theme.heading}`}>Prostory pro práci</h3>
+                  <p className={`mb-6 text-sm ${theme.subtle}`}>Vedle bytů se v projektu věnujeme také pronájmu kanceláří a pracovních prostor.</p>
                 </div>
               </div>
             </motion.div>
@@ -384,16 +313,15 @@ export default function FireRealEstatePremium() {
                 {contactIntent === null ? (
                   <div className="space-y-6 sm:space-y-8">
                     <div>
-                      <h3 className={`text-2xl sm:text-3xl font-medium tracking-tight ${theme.heading}`}>Jaký je váš cíl?</h3>
-                      <p className={`mt-2 text-sm sm:text-base ${theme.subtle}`}>Pomůže nám to připravit relevantní data pro naši schůzku.</p>
+                      <h3 className={`text-2xl sm:text-3xl font-medium tracking-tight ${theme.heading}`}>Na co se chcete zeptat?</h3>
+                      <p className={`mt-2 text-sm sm:text-base ${theme.subtle}`}>Vyberte téma a otevřete rozepsaný e-mail pro tým FIRE.</p>
                     </div>
-                    
+
                     <div className="grid gap-3">
                       {[
-                        'Chci investovat do bytu za účelem pronájmu', 
-                        'Hledám vlastní prémiové bydlení',
-                        'Mám zájem o konkrétní projekt z portfolia',
-                        'Potřebuji zkonzultovat správu majetku'
+                        'Bydlení pro studenty',
+                        'Kanceláře a pracovní prostory',
+                        'Dotaz ke školnímu projektu',
                       ].map(intent => (
                         <button
                           key={intent}
@@ -412,9 +340,9 @@ export default function FireRealEstatePremium() {
                       <Check className="w-8 h-8" />
                     </div>
                     <div>
-                      <h3 className={`text-2xl font-medium ${theme.heading}`}>Rozumíme vašemu záměru</h3>
+                      <h3 className={`text-2xl font-medium ${theme.heading}`}>Napište týmu FIRE</h3>
                       <p className={`mt-2 text-sm sm:text-base max-w-sm mx-auto ${theme.muted}`}>
-                        Otevřete rozepsaný e-mail a domluvte si s námi termín schůzky.
+                        Vybrané téma doplníme do předmětu. E-mail odešlete až ze své poštovní aplikace.
                       </p>
                     </div>
                     <a
@@ -441,32 +369,26 @@ export default function FireRealEstatePremium() {
           <div className="sm:col-span-2 space-y-4">
             <Logo darkMode={darkMode} className="h-9 sm:h-10" />
             <p className={`text-sm max-w-sm ${theme.subtle}`}>
-              Specializujeme se na prodej, analýzu a správu investičních bytů a prémiového rezidenčního bydlení.
+              Školní fiktivní firma zaměřená na pronájem bytů pro studenty, kanceláří a pracovních prostor.
             </p>
           </div>
           <div>
             <h4 className={`font-medium mb-4 ${theme.heading}`}>Kontakt</h4>
             <ul className={`space-y-3 text-sm ${theme.subtle}`}>
               <li className="flex items-center gap-2"><Mail className="w-4 h-4 shrink-0" /> <a className="hover:underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
-              <li className="flex items-center gap-2"><Phone className="w-4 h-4 shrink-0" /> +420 000 000 000</li>
-              <li className="flex items-center gap-2 mt-4 cursor-pointer hover:opacity-80"><InstagramIcon className="w-4 h-4 shrink-0" /> @fire.s.r.o</li>
+              <li className="flex items-center gap-2 mt-4"><InstagramIcon className="w-4 h-4 shrink-0" /> <a className="hover:underline" href="https://www.instagram.com/fire.s.r.o/">@fire.s.r.o</a></li>
             </ul>
           </div>
           <div>
-            <h4 className={`font-medium mb-4 ${theme.heading}`}>Fakturační údaje</h4>
+            <h4 className={`font-medium mb-4 ${theme.heading}`}>Školní projekt</h4>
             <ul className={`space-y-2 text-sm ${theme.subtle}`}>
-              <li>FIRE Reality s.r.o.</li>
-              <li>IČO: 1234567</li>
-              <li>Sídlo: Český Brod, Kolín</li>
+              <li>Gymnázium Český Brod</li>
+              <li>Fiktivní firma</li>
             </ul>
           </div>
         </div>
         <div className={`max-w-[1400px] mx-auto pt-8 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs border-white/5 ${theme.subtle}`}>
-          <p>© {new Date().getFullYear()} FIRE Reality s.r.o. Všechna práva vyhrazena.</p>
-          <div className="flex gap-6">
-            <span className="hover:underline cursor-pointer">Ochrana osobních údajů</span>
-            <span className="hover:underline cursor-pointer">Obchodní podmínky</span>
-          </div>
+          <p>© {new Date().getFullYear()} FIRE Real Estate</p>
         </div>
       </footer>
     </div>

@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FIRE Real Estate",
-  description: "Web školní fiktivní firmy FIRE Real Estate.",
+  title: "FIRE Real Estate | Bydlení pro studenty a pracovní prostory",
+  description: "Školní fiktivní firma zaměřená na pronájem bytů pro studenty, kanceláří a pracovních prostor.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
