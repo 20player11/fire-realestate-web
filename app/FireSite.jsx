@@ -487,7 +487,7 @@ const PropertyDetail = ({
   if (!property) return null;
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10 overflow-y-auto">
+      <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 md:p-10">
         <motion.div
           initial={{
             opacity: 0,
@@ -517,21 +517,28 @@ const PropertyDetail = ({
             scale: 0.95,
             y: 20,
           }}
-          className={`relative w-full max-w-5xl rounded-[2rem] sm:rounded-[2.5rem] border overflow-hidden z-10 my-auto flex flex-col max-h-[90vh] ${darkMode ? "bg-[#0c0c0b]/95 border-[#d7bd88]/15 text-white shadow-[0_35px_100px_rgba(0,0,0,0.65)]" : "bg-[#fbf8f1]/95 border-[#9b7b43]/15 text-zinc-900 shadow-[0_35px_100px_rgba(58,45,20,0.18)]"}`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="property-title"
+          className={`relative w-full max-w-5xl rounded-[2rem] sm:rounded-[2.5rem] border overflow-hidden z-10 flex flex-col max-h-[min(90dvh,calc(100dvh-2rem))] sm:max-h-[min(90dvh,calc(100dvh-3rem))] md:max-h-[min(90dvh,calc(100dvh-5rem))] ${darkMode ? "bg-[#0c0c0b]/95 border-[#d7bd88]/15 text-white shadow-[0_35px_100px_rgba(0,0,0,0.65)]" : "bg-[#fbf8f1]/95 border-[#9b7b43]/15 text-zinc-900 shadow-[0_35px_100px_rgba(58,45,20,0.18)]"}`}
         >
           <button
             onClick={onClose}
-            className={`absolute top-6 right-6 z-20 p-3 rounded-full backdrop-blur-md border transition-all ${darkMode ? "bg-black/45 border-[#d7bd88]/15 text-white hover:bg-black/70" : "bg-[#fffaf2]/85 border-[#8d7144]/14 text-[#292219] hover:bg-white"}`}
+            aria-label="Zavřít detail bytu"
+            className={`absolute top-4 right-4 sm:top-6 sm:right-6 z-20 p-3 rounded-full backdrop-blur-md border transition-all ${darkMode ? "bg-black/45 border-[#d7bd88]/15 text-white hover:bg-black/70" : "bg-[#fffaf2]/85 border-[#8d7144]/14 text-[#292219] hover:bg-white"}`}
           >
             <X className="w-5 h-5" />
           </button>
-          <div className="overflow-y-auto p-6 sm:p-10 space-y-8">
-            <div>
-              <span className="text-[10px] uppercase tracking-[0.2em] font-semibold px-3.5 py-2 rounded-full bg-[#c5a15f]/10 text-[#d7bd88] border border-[#d7bd88]/25">
+          <div className="min-h-0 overflow-y-auto overscroll-contain p-6 sm:p-10 space-y-8">
+            <div className="pr-10 sm:pr-12">
+              <span
+                className={`inline-flex text-[10px] uppercase tracking-[0.2em] font-semibold px-3.5 py-2 rounded-full bg-[#c5a15f]/10 border border-[#d7bd88]/25 ${darkMode ? "text-[#d7bd88]" : "text-[#805c27]"}`}
+              >
                 {property.status}
               </span>
               <h2
-                className={`text-3xl sm:text-5xl font-serif font-medium tracking-[-0.035em] mt-4 ${theme.heading}`}
+                id="property-title"
+                className={`text-3xl sm:text-5xl font-serif font-medium tracking-[-0.035em] mt-4 wrap-break-word ${theme.heading}`}
               >
                 {property.title}
               </h2>
@@ -609,8 +616,10 @@ const PropertyDetail = ({
                 >
                   {"Určeno pro"}
                 </div>
-                <div className="text-xl sm:text-2xl font-semibold mt-1 text-[#c5a15f] flex items-center gap-1">
-                  <GraduationCap className="w-5 h-5" /> {"Studenty"}
+                <div
+                  className={`text-xl sm:text-2xl font-semibold mt-1 flex flex-wrap items-center gap-1 ${darkMode ? "text-[#d7bd88]" : "text-[#805c27]"}`}
+                >
+                  <GraduationCap className="w-5 h-5 shrink-0" /> {"Studenty"}
                 </div>
               </div>
               <div>
@@ -648,7 +657,7 @@ const PropertyDetail = ({
                 <div className="space-y-3">
                   {property.params.map((e, t) => (
                     <div
-                      className="flex justify-between items-center text-sm"
+                      className="flex flex-wrap justify-between items-baseline gap-x-3 gap-y-1 text-sm"
                       key={t}
                     >
                       <span className={theme.subtle}>{e.label}</span>
@@ -694,9 +703,15 @@ const PropertyDetail = ({
 const ImageLightbox = ({ imgUrl: imageUrl, onClose: onClose }) =>
   imageUrl ? (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/95 backdrop-blur-xl">
+      <div
+        className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/95 backdrop-blur-xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Zvětšená fotografie"
+      >
         <button
           onClick={onClose}
+          aria-label="Zavřít zvětšenou fotografii"
           className="absolute top-6 right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all z-10"
         >
           <X className="w-6 h-6" />
@@ -716,7 +731,7 @@ const ImageLightbox = ({ imgUrl: imageUrl, onClose: onClose }) =>
           }}
           src={imageUrl}
           alt="Enlarged view"
-          className="max-w-full max-h-[92vh] object-contain rounded-lg shadow-2xl"
+          className="max-w-full max-h-[min(92dvh,calc(100dvh-2rem))] object-contain rounded-lg shadow-2xl"
         />
       </div>
     </AnimatePresence>
@@ -754,7 +769,7 @@ export default function FireSite() {
         : "bg-[#eee8dc]/72 border-[#8d7144]/12 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]",
       heading: darkMode ? "text-[#f5efe4]" : "text-[#201d18]",
       muted: darkMode ? "text-[#aaa194]" : "text-[#6e675d]",
-      subtle: darkMode ? "text-[#7f776c]" : "text-[#82786a]",
+      subtle: darkMode ? "text-[#a19586]" : "text-[#6b5d4d]",
       btnPrimary: darkMode
         ? "bg-[#d7bd88] text-[#17130d] hover:bg-[#ead8b0] shadow-[0_10px_35px_rgba(215,189,136,0.15)] hover:shadow-[0_14px_42px_rgba(215,189,136,0.24)]"
         : "bg-[#292219] text-[#fffaf0] hover:bg-[#17130f] shadow-[0_10px_30px_rgba(41,34,25,0.14)]",
@@ -765,8 +780,8 @@ export default function FireSite() {
         ? "bg-[#d7bd88] text-[#17130d] shadow-[0_6px_20px_rgba(215,189,136,0.14)]"
         : "bg-[#2a241c] text-[#fffaf1] shadow-[0_6px_20px_rgba(42,36,28,0.12)]",
       btnNavInactive: darkMode
-        ? "text-[#958c80] hover:text-[#f4ecdf]"
-        : "text-[#756c60] hover:text-[#231f19]",
+        ? "text-[#a19586] hover:text-[#f4ecdf]"
+        : "text-[#6b5d4d] hover:text-[#231f19]",
       innerCard: darkMode
         ? "bg-[#0d0d0b]/66 border-[#d7bd88]/10"
         : "bg-[#f8f3e9]/82 border-[#8d7144]/10",
@@ -778,10 +793,32 @@ export default function FireSite() {
         : "bg-[#fffaf2] border-[#8d7144]/16 shadow-2xl",
     };
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({
-      behavior: "smooth",
-    });
+    const chatScrollArea = chatEndRef.current?.parentElement;
+    if (chatScrollArea && messages.length > 1)
+      chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
   }, [messages, chatOpen]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view]);
+  useEffect(() => {
+    if (!selectedProperty && !zoomImage) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [selectedProperty, zoomImage]);
+  useEffect(() => {
+    const closeOverlay = (event) => {
+      if (event.key !== "Escape") return;
+      if (zoomImage) setZoomImage(null);
+      else if (selectedProperty) setSelectedProperty(null);
+      else if (menuOpen) setMenuOpen(false);
+      else if (chatOpen) setChatOpen(false);
+    };
+    window.addEventListener("keydown", closeOverlay);
+    return () => window.removeEventListener("keydown", closeOverlay);
+  }, [chatOpen, menuOpen, selectedProperty, zoomImage]);
   let navigation = [
       {
         id: "home",
@@ -861,7 +898,7 @@ export default function FireSite() {
         <div className="max-w-[1500px] mx-auto px-4 sm:px-8 h-[84px] flex items-center justify-between gap-6">
           <button
             onClick={() => setView("home")}
-            className="flex items-center focus:outline-none shrink-0"
+            className="flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b7b43] shrink-0"
           >
             <Logo darkMode={darkMode} />
           </button>
@@ -900,7 +937,8 @@ export default function FireSite() {
             <button
               onClick={() => setMenuOpen(!menuOpen)}
               className={`lg:hidden w-10 h-10 rounded-full border flex items-center justify-center transition-all ${theme.btnSecondary}`}
-              aria-label="Otevřít navigaci"
+              aria-label={menuOpen ? "Zavřít navigaci" : "Otevřít navigaci"}
+              aria-expanded={menuOpen}
             >
               {menuOpen ? (
                 <X className="w-4 h-4" />
@@ -925,7 +963,7 @@ export default function FireSite() {
                 opacity: 0,
                 y: -8,
               }}
-              className={`lg:hidden absolute top-[84px] left-4 right-4 rounded-2xl border p-2 shadow-2xl ${darkMode ? "bg-[#0e0d0b]/96 border-[#d7bd88]/14" : "bg-[#fffaf2]/96 border-[#8d7144]/14"}`}
+              className={`lg:hidden absolute top-[84px] left-4 right-4 max-h-[calc(100dvh-6.25rem)] overflow-y-auto overscroll-contain rounded-2xl border p-2 shadow-2xl ${darkMode ? "bg-[#0e0d0b]/96 border-[#d7bd88]/14" : "bg-[#fffaf2]/96 border-[#8d7144]/14"}`}
             >
               {navigation.map((n) => (
                 <button
@@ -1834,10 +1872,10 @@ export default function FireSite() {
                 duration: 0.2,
                 ease: "easeOut",
               }}
-              className={`w-[calc(100vw-3rem)] sm:w-[420px] h-[600px] max-h-[80vh] rounded-[2rem] border backdrop-blur-2xl flex flex-col overflow-hidden mb-6 shadow-2xl origin-bottom-right ${darkMode ? "bg-[#0d0d0b]/92 border-[#d7bd88]/16 shadow-[0_28px_90px_rgba(0,0,0,0.55)]" : "bg-[#fffaf2]/92 border-[#8d7144]/16 shadow-[0_28px_90px_rgba(73,57,31,0.16)]"}`}
+              className={`w-[calc(100vw-3rem)] sm:w-[420px] h-[600px] max-h-[min(80dvh,calc(100dvh-7.25rem))] sm:max-h-[min(80dvh,calc(100dvh-7.75rem))] rounded-[2rem] border backdrop-blur-2xl flex flex-col overflow-hidden mb-6 [@media(max-height:500px)]:mb-0 [@media(max-height:500px)]:max-h-[calc(100dvh-3rem)] sm:[@media(max-height:500px)]:max-h-[calc(100dvh-4rem)] shadow-2xl origin-bottom-right ${darkMode ? "bg-[#0d0d0b]/92 border-[#d7bd88]/16 shadow-[0_28px_90px_rgba(0,0,0,0.55)]" : "bg-[#fffaf2]/92 border-[#8d7144]/16 shadow-[0_28px_90px_rgba(73,57,31,0.16)]"}`}
             >
               <div
-                className={`p-5 border-b flex items-center justify-between shrink-0 ${darkMode ? "border-[#d7bd88]/12 bg-[#0a0a09]/58" : "border-[#8d7144]/12 bg-[#fffaf2]/62"}`}
+                className={`p-5 [@media(max-height:500px)]:px-4 [@media(max-height:500px)]:py-2 border-b flex items-center justify-between shrink-0 ${darkMode ? "border-[#d7bd88]/12 bg-[#0a0a09]/58" : "border-[#8d7144]/12 bg-[#fffaf2]/62"}`}
               >
                 <div className="flex items-center gap-4">
                   <div
@@ -1862,13 +1900,14 @@ export default function FireSite() {
                   </div>
                 </div>
                 <button
-                  onClick={() => setChatOpen(!1)}
+                  onClick={() => setChatOpen(false)}
+                  aria-label="Minimalizovat nápovědu"
                   className={`p-2 rounded-full transition-colors ${darkMode ? "text-[#8d8477] hover:text-[#f5efe4] hover:bg-[#d7bd88]/8" : "text-[#7c7266] hover:text-[#201d18] hover:bg-[#8d7144]/6"}`}
                 >
                   <Minimize2 className="w-4 h-4" />
                 </button>
               </div>
-              <div className="flex-1 p-5 overflow-y-auto space-y-6 scroll-smooth">
+              <div className="min-h-0 flex-1 p-5 [@media(max-height:500px)]:px-4 [@media(max-height:500px)]:py-2 overflow-y-auto overscroll-contain space-y-6">
                 {messages.map((e) => (
                   <div
                     className={`flex gap-3 ${"user" === e.sender ? "justify-end" : "justify-start"}`}
@@ -1882,7 +1921,7 @@ export default function FireSite() {
                       </div>
                     )}
                     <div
-                      className={`max-w-[85%] rounded-2xl px-5 py-4 text-sm leading-[1.8] shadow-sm ${"user" === e.sender ? (darkMode ? "bg-[#d7bd88] text-[#17130d] font-medium rounded-tr-sm" : "bg-[#2a241c] text-[#fffaf1] font-medium rounded-tr-sm") : darkMode ? "bg-[#17150f]/76 border border-[#d7bd88]/10 text-[#d2c9bb] rounded-tl-sm backdrop-blur-md" : "bg-[#fffdf8] border border-[#8d7144]/12 text-[#62594d] rounded-tl-sm"}`}
+                      className={`min-w-0 max-w-[85%] wrap-anywhere rounded-2xl px-5 py-4 text-sm leading-[1.8] shadow-sm ${"user" === e.sender ? (darkMode ? "bg-[#d7bd88] text-[#17130d] font-medium rounded-tr-sm" : "bg-[#2a241c] text-[#fffaf1] font-medium rounded-tr-sm") : darkMode ? "bg-[#17150f]/76 border border-[#d7bd88]/10 text-[#d2c9bb] rounded-tl-sm backdrop-blur-md" : "bg-[#fffdf8] border border-[#8d7144]/12 text-[#62594d] rounded-tl-sm"}`}
                     >
                       {"bot" === e.sender ? (
                         <div className="prose prose-sm max-w-none text-inherit [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4 [&_h3]:text-base [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1 [&_p]:mb-2">
@@ -1902,7 +1941,7 @@ export default function FireSite() {
                 <div ref={chatEndRef} className="h-1" />
               </div>
               <div
-                className={`px-5 py-3 border-t flex gap-2 overflow-x-auto no-scrollbar shrink-0 ${darkMode ? "border-[#d7bd88]/8 bg-[#0a0a09]/38" : "border-[#8d7144]/8 bg-[#f4eee4]/58"}`}
+                className={`px-5 py-3 [@media(max-height:500px)]:px-4 [@media(max-height:500px)]:py-1.5 border-t flex gap-2 overflow-x-auto no-scrollbar shrink-0 ${darkMode ? "border-[#d7bd88]/8 bg-[#0a0a09]/38" : "border-[#8d7144]/8 bg-[#f4eee4]/58"}`}
               >
                 <button
                   onClick={() => sendMessage("Pro koho jsou studentské byty?")}
@@ -1918,7 +1957,7 @@ export default function FireSite() {
                 </button>
               </div>
               <div
-                className={`p-4 border-t shrink-0 ${darkMode ? "border-[#d7bd88]/12 bg-[#0a0a09]/82" : "border-[#8d7144]/12 bg-[#fffaf2]/82"}`}
+                className={`p-4 [@media(max-height:500px)]:p-2 border-t shrink-0 ${darkMode ? "border-[#d7bd88]/12 bg-[#0a0a09]/82" : "border-[#8d7144]/12 bg-[#fffaf2]/82"}`}
               >
                 <form
                   onSubmit={(e) => {
@@ -1929,15 +1968,17 @@ export default function FireSite() {
                 >
                   <input
                     type="text"
+                    aria-label="Dotaz pro FIRE"
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
                     placeholder="Zeptejte se na cokoliv..."
-                    className={`flex-1 bg-transparent px-4 py-2 text-sm focus:outline-none ${darkMode ? "text-[#f2eadf] placeholder:text-[#6f675d]" : "text-[#2a241c] placeholder:text-[#978b7b]"}`}
+                    className={`min-w-0 flex-1 bg-transparent px-4 py-2 text-sm focus:outline-none ${darkMode ? "text-[#f2eadf] placeholder:text-[#a19586]" : "text-[#2a241c] placeholder:text-[#6b5d4d]"}`}
                   />
                   <button
                     type="submit"
+                    aria-label="Odeslat dotaz"
                     disabled={!draft.trim()}
-                    className={`p-3 rounded-xl flex items-center justify-center transition-all disabled:opacity-40 disabled:scale-100 active:scale-95 ${darkMode ? "bg-[#d7bd88] text-[#17130d] hover:bg-[#ead8b0]" : "bg-[#2a241c] text-[#fffaf1] hover:bg-[#17130f]"}`}
+                    className={`shrink-0 p-3 rounded-xl flex items-center justify-center transition-all disabled:opacity-40 disabled:scale-100 active:scale-95 ${darkMode ? "bg-[#d7bd88] text-[#17130d] hover:bg-[#ead8b0]" : "bg-[#2a241c] text-[#fffaf1] hover:bg-[#17130f]"}`}
                   >
                     <Send className="w-4 h-4" />
                   </button>
@@ -1950,7 +1991,7 @@ export default function FireSite() {
           onClick={() => setChatOpen(!chatOpen)}
           aria-label={chatOpen ? "Zavřít nápovědu" : "Otevřít nápovědu"}
           aria-expanded={chatOpen}
-          className={`p-4 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 relative ${chatOpen ? (darkMode ? "bg-[#17150f] text-[#f2eadf] border border-[#d7bd88]/14 hover:bg-[#211d15]" : "bg-[#fffaf2] text-[#2a241c] border border-[#8d7144]/14 hover:bg-white") : darkMode ? "bg-[#d7bd88] text-[#17130d] shadow-[0_0_42px_rgba(215,189,136,0.22)]" : "bg-[#2a241c] text-[#fffaf1] shadow-[0_0_42px_rgba(42,36,28,0.18)]"}`}
+          className={`p-4 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 relative ${chatOpen ? "[@media(max-height:500px)]:hidden" : ""} ${chatOpen ? (darkMode ? "bg-[#17150f] text-[#f2eadf] border border-[#d7bd88]/14 hover:bg-[#211d15]" : "bg-[#fffaf2] text-[#2a241c] border border-[#8d7144]/14 hover:bg-white") : darkMode ? "bg-[#d7bd88] text-[#17130d] shadow-[0_0_42px_rgba(215,189,136,0.22)]" : "bg-[#2a241c] text-[#fffaf1] shadow-[0_0_42px_rgba(42,36,28,0.18)]"}`}
         >
           {chatOpen ? (
             <X className="w-6 h-6" />
