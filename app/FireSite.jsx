@@ -794,7 +794,8 @@ export default function FireSite() {
     };
   useEffect(() => {
     const chatScrollArea = chatEndRef.current?.parentElement;
-    if (chatScrollArea) chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
+    if (chatScrollArea && messages.length > 1)
+      chatScrollArea.scrollTop = chatScrollArea.scrollHeight;
   }, [messages, chatOpen]);
   useEffect(() => {
     window.scrollTo(0, 0);
