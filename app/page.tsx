@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowRight, Building, Check, ChevronRight, GraduationCap, House,
-  Mail, Sun, Moon, Menu, X
+  Mail, Sun, Moon, Menu, Users, X
 } from 'lucide-react';
 
 // Zvětšená a přesně zarovnaná komponenta Logo
@@ -62,7 +63,7 @@ const RENTAL_CATEGORIES = [
   },
 ] as const;
 
-type View = 'home' | 'portfolio' | 'about' | 'contact';
+type View = 'home' | 'portfolio' | 'about' | 'team' | 'contact';
 const CONTACT_EMAIL = 'fiktivnifirma@gcbrod.cz';
 
 export default function FireRealEstatePremium() {
@@ -70,38 +71,43 @@ export default function FireRealEstatePremium() {
   const [contactIntent, setContactIntent] = useState<string | null>(null);
   const [darkMode, setDarkMode] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
 
   const theme = {
-    bg: darkMode ? 'bg-zinc-950 text-zinc-300' : 'bg-zinc-50 text-zinc-700',
-    header: darkMode ? 'bg-zinc-950/80 border-white/5' : 'bg-white/80 border-zinc-200',
-    card: darkMode ? 'bg-zinc-900/40 border-white/5' : 'bg-white border-zinc-200 shadow-sm',
-    cardAlt: darkMode ? 'bg-zinc-900/30 border-white/5' : 'bg-zinc-100 border-zinc-200',
-    heading: darkMode ? 'text-white' : 'text-zinc-900',
-    muted: darkMode ? 'text-zinc-400' : 'text-zinc-600',
-    subtle: darkMode ? 'text-zinc-500' : 'text-zinc-500',
-    btnPrimary: darkMode ? 'bg-white text-black hover:bg-zinc-200' : 'bg-zinc-900 text-white hover:bg-zinc-800',
-    btnSecondary: darkMode ? 'bg-zinc-900 text-white border-white/5' : 'bg-zinc-100 text-zinc-900 border-zinc-200',
-    btnNavActive: darkMode ? 'bg-white text-black shadow-sm' : 'bg-zinc-900 text-white shadow-sm',
-    btnNavInactive: darkMode ? 'text-zinc-400 hover:text-white' : 'text-zinc-600 hover:text-zinc-900',
-    innerCard: darkMode ? 'bg-zinc-950/50' : 'bg-zinc-50',
-    iconBg: darkMode ? 'bg-white text-black' : 'bg-zinc-900 text-white',
-    footer: darkMode ? 'bg-zinc-950 border-white/5' : 'bg-white border-zinc-200',
-    mobileMenuBg: darkMode ? 'bg-zinc-950/95 border-white/10' : 'bg-white/95 border-zinc-200',
+    bg: darkMode ? 'bg-[#0b1322] text-slate-200' : 'bg-[#f6f8fc] text-slate-700',
+    header: darkMode ? 'bg-[#0b1322]/95 border-slate-700/70' : 'bg-white/95 border-slate-200',
+    card: darkMode ? 'bg-[#131f34] border-slate-700/70' : 'bg-white border-slate-200 shadow-sm',
+    cardAlt: darkMode ? 'bg-[#13223a] border-slate-700/70' : 'bg-[#edf3fc] border-slate-200',
+    heading: darkMode ? 'text-white' : 'text-[#122342]',
+    muted: darkMode ? 'text-slate-300' : 'text-slate-700',
+    subtle: darkMode ? 'text-slate-400' : 'text-slate-600',
+    accent: darkMode ? 'text-[#ecc47e]' : 'text-[#815318]',
+    btnPrimary: darkMode ? 'bg-[#ecc47e] text-[#17243a] hover:bg-[#f7d8a1]' : 'bg-[#14356a] text-white hover:bg-[#23477d]',
+    btnSecondary: darkMode ? 'bg-[#1c3052] text-white border-slate-700 hover:bg-[#25406a]' : 'bg-[#edf3fc] text-[#14356a] border-slate-200 hover:bg-blue-100',
+    btnNavActive: darkMode ? 'bg-[#25406a] text-white shadow-sm' : 'bg-[#dce9fa] text-[#14356a] shadow-sm',
+    btnNavInactive: darkMode ? 'text-slate-300 hover:bg-slate-800 hover:text-white' : 'text-slate-700 hover:bg-slate-100 hover:text-[#14356a]',
+    innerCard: darkMode ? 'bg-[#1c3052]' : 'bg-[#e2ecfb]',
+    iconBg: darkMode ? 'bg-[#1c3052] text-[#ecc47e]' : 'bg-[#dce9fa] text-[#14356a]',
+    footer: darkMode ? 'bg-[#101b2d] border-slate-700/70' : 'bg-white border-slate-200',
+    mobileMenuBg: darkMode ? 'bg-[#0b1322] border-slate-700' : 'bg-white border-slate-200',
   };
 
   const navItems: ReadonlyArray<{ id: View; label: string }> = [
     { id: 'home', label: 'Přehled' },
     { id: 'portfolio', label: 'Pronájmy' },
-    { id: 'about', label: 'O nás' }
+    { id: 'about', label: 'O nás' },
+    { id: 'team', label: 'Náš tým' },
   ];
 
   const handleNavClick = (view: View) => {
     setActiveView(view);
     setMobileMenuOpen(false);
+    window.scrollTo(0, 0);
+    mainRef.current?.focus({ preventScroll: true });
   };
 
   return (
-    <div className={`min-h-screen font-sans selection:bg-amber-500 selection:text-white flex flex-col transition-colors duration-300 ${theme.bg}`}>
+    <div className={`min-h-screen font-sans selection:bg-amber-200 selection:text-slate-950 flex flex-col transition-colors duration-300 ${theme.bg}`}>
 
       {/* Navigace */}
       <header className={`fixed top-0 inset-x-0 z-50 backdrop-blur-xl border-b transition-colors duration-300 ${theme.header}`}>
@@ -111,12 +117,13 @@ export default function FireRealEstatePremium() {
           </button>
 
           {/* Desktop Navigace */}
-          <nav className={`hidden md:flex rounded-full border p-1 ${darkMode ? 'bg-zinc-900/50 border-white/5' : 'bg-zinc-200/50 border-zinc-300/50'}`}>
+          <nav aria-label="Hlavní navigace" className={`hidden md:flex gap-0.5 rounded-full border p-1 ${darkMode ? 'bg-[#13223a] border-slate-700/70' : 'bg-white border-slate-200'}`}>
             {navItems.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => handleNavClick(tab.id)}
-                className={`px-6 py-2 rounded-full text-sm font-medium transition-all ${
+                aria-current={activeView === tab.id ? 'page' : undefined}
+                className={`px-3 lg:px-5 whitespace-nowrap py-2 rounded-full text-sm font-medium transition-all ${
                   activeView === tab.id ? theme.btnNavActive : theme.btnNavInactive
                 }`}
               >
@@ -132,6 +139,7 @@ export default function FireRealEstatePremium() {
               className={`p-2.5 rounded-full border transition-colors ${
                 darkMode ? 'bg-zinc-900 border-white/10 text-amber-400 hover:bg-zinc-800' : 'bg-zinc-100 border-zinc-300 text-zinc-700 hover:bg-zinc-200'
               }`}
+              aria-label={darkMode ? 'Přepnout na světlý režim' : 'Přepnout na tmavý režim'}
               title={darkMode ? 'Přepnout na světlý režim' : 'Přepnout na tmavý režim'}
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -139,7 +147,7 @@ export default function FireRealEstatePremium() {
 
             <button 
               onClick={() => handleNavClick('contact')}
-              className={`hidden sm:block text-sm font-medium px-5 py-2.5 rounded-full transition-colors ${theme.btnPrimary}`}
+              className={`hidden md:block text-sm font-medium px-5 py-2.5 rounded-full transition-colors ${theme.btnPrimary}`}
             >
               Kontakt
             </button>
@@ -167,11 +175,12 @@ export default function FireRealEstatePremium() {
               exit={{ opacity: 0, height: 0 }}
               className={`md:hidden border-b px-6 py-6 backdrop-blur-2xl ${theme.mobileMenuBg}`}
             >
-              <div className="flex flex-col gap-3">
+              <nav aria-label="Mobilní navigace" className="flex flex-col gap-2">
                 {navItems.map(tab => (
                   <button
                     key={tab.id}
                     onClick={() => handleNavClick(tab.id)}
+                    aria-current={activeView === tab.id ? 'page' : undefined}
                     className={`py-3 px-4 rounded-xl text-left font-medium text-base transition-colors ${
                       activeView === tab.id ? theme.btnNavActive : theme.btnNavInactive
                     }`}
@@ -185,14 +194,14 @@ export default function FireRealEstatePremium() {
                 >
                   Kontakt
                 </button>
-              </div>
+              </nav>
             </motion.div>
           )}
         </AnimatePresence>
       </header>
 
       {/* Hlavní obsah */}
-      <main className="flex-1 pt-28 sm:pt-36 pb-16 sm:pb-24 px-4 sm:px-6 max-w-[1400px] mx-auto w-full">
+      <main ref={mainRef} tabIndex={-1} className="focus:outline-none flex-1 pt-28 sm:pt-36 pb-16 sm:pb-24 px-4 sm:px-6 max-w-[1400px] mx-auto w-full">
         <AnimatePresence mode="wait">
 
           {/* VIEW: Přehled */}
@@ -204,10 +213,13 @@ export default function FireRealEstatePremium() {
               exit={{ opacity: 0, y: -10 }}
               className="space-y-20 sm:space-y-32"
             >
-              <section className="max-w-4xl pt-4 sm:pt-8">
+              <section className={`rounded-[2rem] border px-5 py-9 sm:px-12 sm:py-14 lg:px-16 lg:py-20 ${darkMode ? 'border-slate-700/70 bg-gradient-to-br from-[#1c3052] via-[#131f34] to-[#0f182a]' : 'border-slate-200 bg-gradient-to-br from-[#e7effc] via-white to-[#faf4e9]'}`}>
+                <p className={`mb-4 flex items-center gap-2 text-xs font-semibold tracking-widest uppercase ${theme.accent}`}>
+                  <span aria-hidden="true" className="inline-block h-px w-5 bg-current" /> Školní fiktivní firma
+                </p>
                 <h1 className={`text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tighter mb-6 sm:mb-8 leading-[1.1] ${theme.heading}`}>
                   Bydlení pro studenty. <br />
-                  <span className={darkMode ? 'text-zinc-600' : 'text-zinc-400'}>Prostor pro práci.</span>
+                  <span className={darkMode ? 'text-[#c0d5f6]' : 'text-[#26558c]'}>Prostor pro práci.</span>
                 </h1>
                 <p className={`text-base sm:text-xl max-w-2xl font-light leading-relaxed ${theme.muted}`}>
                   FIRE Real Estate je školní fiktivní firma. V našem projektu se věnujeme pronájmu bytů pro studenty, kanceláří a pracovních prostor.
@@ -226,7 +238,7 @@ export default function FireRealEstatePremium() {
                   { icon: GraduationCap, t: 'Školní fiktivní firma', d: 'FIRE je projekt Gymnázia Český Brod. Nejde o skutečnou nabídku nemovitostí.' },
                 ].map((f, i) => (
                   <div key={i} className={`p-6 sm:p-8 rounded-[2rem] border transition-colors ${theme.cardAlt}`}>
-                    <f.icon className={`w-6 h-6 mb-6 ${theme.heading}`} />
+                    <f.icon aria-hidden="true" className={`w-6 h-6 mb-6 ${theme.accent}`} />
                     <h3 className={`text-lg sm:text-xl font-medium mb-3 ${theme.heading}`}>{f.t}</h3>
                     <p className={`text-sm leading-relaxed ${theme.subtle}`}>{f.d}</p>
                   </div>
@@ -253,7 +265,7 @@ export default function FireRealEstatePremium() {
                 {RENTAL_CATEGORIES.map(category => (
                   <article key={category.id} className={`group rounded-[2rem] border overflow-hidden flex flex-col transition-all ${theme.card}`}>
                     <div className={`relative h-40 sm:h-48 flex items-center justify-center ${theme.innerCard}`}>
-                      <category.icon aria-hidden="true" className={`w-16 h-16 transition-transform group-hover:scale-105 ${theme.heading}`} />
+                      <category.icon aria-hidden="true" className={`w-16 h-16 transition-transform group-hover:scale-105 ${theme.accent}`} />
                     </div>
                     <div className="p-6 flex-1">
                       <h3 className={`text-xl sm:text-2xl font-medium ${theme.heading}`}>{category.title}</h3>
@@ -287,9 +299,9 @@ export default function FireRealEstatePremium() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-                <div className={`p-6 sm:p-8 rounded-[2rem] border transition-colors ${darkMode ? 'bg-white text-black border-transparent' : 'bg-zinc-900 text-white border-transparent'}`}>
+                <div className={`p-6 sm:p-8 rounded-[2rem] border transition-colors ${darkMode ? 'bg-[#1c3052] text-white border-slate-700' : 'bg-[#14356a] text-white border-transparent'}`}>
                   <h3 className="text-2xl font-medium tracking-tight mb-2">Bydlení pro studenty</h3>
-                  <p className={`mb-6 text-sm ${darkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>V rámci projektu se věnujeme pronájmu bytů výhradně studentům.</p>
+                  <p className={`mb-6 text-sm text-slate-200`}>V rámci projektu se věnujeme pronájmu bytů výhradně studentům.</p>
                 </div>
 
                 <div className={`p-6 sm:p-8 rounded-[2rem] border ${theme.cardAlt}`}>
@@ -297,6 +309,57 @@ export default function FireRealEstatePremium() {
                   <p className={`mb-6 text-sm ${theme.subtle}`}>Vedle bytů se v projektu věnujeme také pronájmu kanceláří a pracovních prostor.</p>
                 </div>
               </div>
+            </motion.div>
+          )}
+
+          {/* VIEW: Náš tým */}
+          {activeView === 'team' && (
+            <motion.div
+              key="team"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="max-w-5xl mx-auto space-y-8 sm:space-y-12"
+            >
+              <section aria-labelledby="team-heading">
+                <p className={`mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest ${theme.accent}`}>
+                  <Users aria-hidden="true" className="h-4 w-4" /> Lidé za FIRE
+                </p>
+                <h1 id="team-heading" className={`text-4xl sm:text-5xl font-medium tracking-tight ${theme.heading}`}>Náš tým</h1>
+                <p className={`mt-4 max-w-xl text-base sm:text-lg ${theme.muted}`}>
+                  Seznamte se s vedením studentského týmu FIRE Real Estate z Gymnázia Český Brod.
+                </p>
+              </section>
+
+              <div className="grid gap-5 md:grid-cols-2 sm:gap-6">
+                <article className={`rounded-[2rem] overflow-hidden border ${theme.card}`}>
+                  <div className={`relative aspect-[4/3] ${theme.innerCard}`}>
+                    <Image src="/team/director.webp" alt="Filip Doucha" fill sizes="(min-width: 1080px) 500px, (min-width: 768px) 50vw, 100vw" className="object-contain" />
+                  </div>
+                  <div className="p-6 sm:p-8">
+                    <p className={`mb-2 text-xs font-semibold uppercase tracking-wider ${theme.accent}`}>Ředitel</p>
+                    <h2 className={`text-2xl font-medium ${theme.heading}`}>Filip Doucha</h2>
+                  </div>
+                </article>
+                <article className={`rounded-[2rem] overflow-hidden border ${theme.card}`}>
+                  <div className={`relative aspect-[4/3] ${theme.innerCard}`}>
+                    <Image src="/team/operations.webp" alt="Jaroslav Záboj a Michal Jelínek" fill sizes="(min-width: 1080px) 500px, (min-width: 768px) 50vw, 100vw" className="object-contain" />
+                  </div>
+                  <div className="grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
+                    <div>
+                      <p className={`mb-2 text-xs font-semibold uppercase tracking-wider ${theme.accent}`}>Zástupce ředitele</p>
+                      <h2 className={`text-xl font-medium ${theme.heading}`}>Jaroslav Záboj</h2>
+                    </div>
+                    <div>
+                      <p className={`mb-2 text-xs font-semibold uppercase tracking-wider ${theme.accent}`}>Hlavní tiskový mluvčí</p>
+                      <h2 className={`text-xl font-medium ${theme.heading}`}>Michal Jelínek</h2>
+                    </div>
+                  </div>
+                </article>
+              </div>
+              <button onClick={() => handleNavClick('contact')} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 font-medium transition-colors ${theme.btnPrimary}`}>
+                Kontaktovat tým <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </button>
             </motion.div>
           )}
 
@@ -384,6 +447,7 @@ export default function FireRealEstatePremium() {
             <ul className={`space-y-2 text-sm ${theme.subtle}`}>
               <li>Gymnázium Český Brod</li>
               <li>Fiktivní firma</li>
+              <li><button onClick={() => handleNavClick('team')} className="hover:underline">Náš tým</button></li>
             </ul>
           </div>
         </div>
